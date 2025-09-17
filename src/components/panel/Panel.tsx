@@ -1,0 +1,70 @@
+import { useEffect, useRef, useCallback } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { hidePanelWindow } from "../../lib/tauri";
+import { useConfigStore } from "../../stores/configStore";
+import PanelHeader from "./PanelHeader";
+import ShortcutGrid from "./ShortcutGrid";
+
+function Panel() {
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isDragging = useRef(false);
+  const dialogOpenRef = useRef(false);
+  const triggerCorner = useConfigStore((s) => s.settings.trigger_corner);
+  const dialogOpen = useConfigStore((s) => s.dialogOpen);
+  dialogOpenRef.current = dialogOpen;
+
+  const isBottom = triggerCorner === "bottom-left" || triggerCorner === "bottom-right";
+  const isRight = triggerCorner === "top-right" || triggerCorner === "bottom-right";
+
+  const clearLeaveTimer = useCallback(() => {
+    if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null; }
+  }, []);
+
+  const clearBlurTimer = useCallback(() => {
+    if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null; }
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    if (isDragging.current || dialogOpen) return;
+    clearLeaveTimer();
+    leaveTimerRef.current = setTimeout(() => { hidePanelWindow(); }, 200);
+  }, [clearLeaveTimer, dialogOpen]);
+
+  const handleMouseEnter = useCallback(() => { clearLeaveTimer(); }, [clearLeaveTimer]);
+
+  const handleDragStart = useCallback(() => {
+    isDragging.current = true;
+    clearLeaveTimer();
+  }, [clearLeaveTimer]);
+
+  useEffect(() => {
+    const handleMouseUp = () => { isDragging.current = false; };
+    window.addEventListener("mouseup", handleMouseUp);
+    const currentWindow = getCurrentWindow();
+    const unlistenPromise = currentWindow.onFocusChanged(({ payload: focused }) => {
+      if (focused) { clearBlurTimer(); }
+      else if (!isDragging.current && !dialogOpenRef.current) {
+        clearBlurTimer();
+        blurTimerRef.current = setTimeout(() => { hidePanelWindow(); }, 300);
+      }
+    });
+    return () => {
+      window.removeEventListener("mouseup", handleMouseUp);
+      unlistenPromise.then((unlisten) => unlisten());
+      clearLeaveTimer(); clearBlurTimer();
+    };
+  }, [clearLeaveTimer, clearBlurTimer]);
+
+  return (
+    <div className={`w-full h-screen flex flex-col ${isBottom ? "justify-end" : "justify-start"} ${isRight ? "items-end" : "items-start"}`}>
+      <div className="w-[420px] min-h-[200px] max-h-[700px] bg-bg-deep rounded-2xl border border-border-default overflow-hidden flex flex-col"
+        onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
+        <PanelHeader onDragStart={handleDragStart} />
+        <ShortcutGrid />
+      </div>
+    </div>
+  );
+}
+
+export default Panel;
