@@ -90,6 +90,9 @@ pub fn delete_button(state: State<'_, AppState>, app: AppHandle, id: String) -> 
     {
         let mut config = state.lock_config();
         config.buttons.retain(|b| b.id != id);
+        for (i, btn) in config.buttons.iter_mut().enumerate() {
+            btn.order = i as u32;
+        }
     }
     state.persist_and_emit(&app)
 }
