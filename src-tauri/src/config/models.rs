@@ -4,6 +4,10 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 pub struct AppConfig {
     pub buttons: Vec<ShortcutButton>,
     pub settings: AppSettings,
+    #[serde(default)]
+    pub plugins: Vec<InstalledPlugin>,
+    #[serde(default)]
+    pub widgets: Vec<WidgetItem>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -22,6 +26,7 @@ pub enum ActionType {
     OpenUrl,
     LaunchProgram,
     CustomCommand,
+    Plugin(String),
 }
 
 impl Serialize for ActionType {
@@ -30,6 +35,7 @@ impl Serialize for ActionType {
             Self::OpenUrl => serializer.serialize_str("open-url"),
             Self::LaunchProgram => serializer.serialize_str("launch-program"),
             Self::CustomCommand => serializer.serialize_str("custom-command"),
+            Self::Plugin(id) => serializer.serialize_str(&format!("plugin:{}", id)),
         }
     }
 }
@@ -41,10 +47,16 @@ impl<'de> Deserialize<'de> for ActionType {
             "open-url" => Ok(Self::OpenUrl),
             "launch-program" => Ok(Self::LaunchProgram),
             "custom-command" => Ok(Self::CustomCommand),
-            _ => Err(serde::de::Error::unknown_variant(
-                &s,
-                &["open-url", "launch-program", "custom-command"],
-            )),
+            other => {
+                if let Some(id) = other.strip_prefix("plugin:") {
+                    Ok(Self::Plugin(id.to_string()))
+                } else {
+                    Err(serde::de::Error::unknown_variant(
+                        &s,
+                        &["open-url", "launch-program", "custom-command", "plugin:*"],
+                    ))
+                }
+            }
         }
     }
 }
@@ -82,6 +94,83 @@ impl Default for AppConfig {
         Self {
             buttons: Vec::new(),
             settings: AppSettings::default(),
+            plugins: Vec::new(),
+            widgets: Vec::new(),
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstalledPlugin {
+    pub id: String,
+    pub version: String,
+    pub display_name: String,
+    pub description: String,
+    pub enabled: bool,
+    pub source: PluginSource,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PluginSource {
+    Local,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginManifest {
+    #[serde(rename = "displayName")]
+    pub display_name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub actions: Vec<PluginAction>,
+    #[serde(default)]
+    pub widgets: Vec<PluginWidgetDef>,
+    #[serde(default)]
+    pub settings: Vec<PluginSettingField>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginAction {
+    pub id: String,
+    pub label: String,
+    #[serde(default, rename = "paramFields")]
+    pub param_fields: Vec<PluginParamField>,
+    #[serde(default)]
+    pub stateful: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginWidgetDef {
+    pub id: String,
+    pub label: String,
+    #[serde(default, rename = "paramFields")]
+    pub param_fields: Vec<PluginParamField>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginSettingField {
+    pub key: String,
+    pub label: String,
+    #[serde(default = "default_field_type", rename = "type")]
+    pub field_type: String,
+    #[serde(default)]
+    pub placeholder: String,
+}
+
+pub type PluginParamField = PluginSettingField;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WidgetItem {
+    pub id: String,
+    pub plugin_id: String,
+    pub widget_type: String,
+    pub title: String,
+    pub icon: String,
+    pub params: String,
+    pub order: u32,
+}
+
+fn default_field_type() -> String {
+    "string".to_string()
 }
