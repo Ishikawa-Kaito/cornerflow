@@ -2,6 +2,7 @@ import { useConfigStore } from "../../stores/configStore";
 import SettingsHeader from "./SettingsHeader";
 import CornerSelector from "./CornerSelector";
 import GeneralSection from "./GeneralSection";
+import PluginSection from "./PluginSection";
 import AboutSection from "./AboutSection";
 
 function SettingsScreen() {
@@ -21,6 +22,7 @@ function SettingsScreen() {
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
         <CornerSelector />
         <GeneralSection />
+        <PluginSection />
         <AboutSection />
       </div>
     </div>
