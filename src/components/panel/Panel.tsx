@@ -11,11 +11,26 @@ function Panel() {
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDragging = useRef(false);
   const dialogOpenRef = useRef(false);
+  const graceRef = useRef(false);
   const triggerCorner = useConfigStore((s) => s.settings.trigger_corner);
+  const editMode = useConfigStore((s) => s.editMode);
   const dialogOpen = useConfigStore((s) => s.dialogOpen);
   const panelVisible = useConfigStore((s) => s.panelVisible);
   const fetchInitialStates = useConfigStore((s) => s.fetchInitialStates);
   dialogOpenRef.current = dialogOpen;
+  const prevEditMode = useRef(editMode);
+
+  // Grace period after exiting edit mode: panel shrinks and cursor may land outside,
+  // suppress auto-close for 500ms so the user can reposition.
+  useEffect(() => {
+    if (prevEditMode.current && !editMode) {
+      graceRef.current = true;
+      const timer = setTimeout(() => { graceRef.current = false; }, 500);
+      prevEditMode.current = editMode;
+      return () => clearTimeout(timer);
+    }
+    prevEditMode.current = editMode;
+  }, [editMode]);
 
   const isBottom = triggerCorner === "bottom-left" || triggerCorner === "bottom-right";
   const isRight = triggerCorner === "top-right" || triggerCorner === "bottom-right";
@@ -40,7 +55,7 @@ function Panel() {
   }, []);
 
   const handleMouseLeave = useCallback(() => {
-    if (isDragging.current || dialogOpen) return;
+    if (isDragging.current || dialogOpen || graceRef.current) return;
     clearLeaveTimer();
     leaveTimerRef.current = setTimeout(() => {
       hidePanelWindow();
@@ -66,7 +81,7 @@ function Panel() {
     const unlistenPromise = currentWindow.onFocusChanged(({ payload: focused }) => {
       if (focused) {
         clearBlurTimer();
-      } else if (!isDragging.current && !dialogOpenRef.current) {
+      } else if (!isDragging.current && !dialogOpenRef.current && !graceRef.current) {
         clearBlurTimer();
         blurTimerRef.current = setTimeout(() => {
           hidePanelWindow();
