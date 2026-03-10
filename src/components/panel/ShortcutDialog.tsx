@@ -5,10 +5,10 @@ import { addButton, updateButton } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
 import { isPluginActionType, parsePluginActionId } from "../../lib/pluginUtils";
 import type { ActionType, ShortcutButton } from "../../types";
-import IconPicker from "./IconPicker";
-import ColorPicker from "./ColorPicker";
+import IconPicker from "../ui/IconPicker";
+import ColorPicker from "../ui/ColorPicker";
 
-interface AddEditDialogProps {
+interface ShortcutDialogProps {
   button: ShortcutButton | null;
   onClose: () => void;
 }
@@ -36,7 +36,7 @@ function deriveCategory(actionType: ActionType, pluginActions: ReturnType<typeof
   return found ? found.pluginId : "builtin";
 }
 
-function AddEditDialog({ button, onClose }: AddEditDialogProps) {
+function ShortcutDialog({ button, onClose }: ShortcutDialogProps) {
   const isEdit = button !== null;
 
   const pluginActions = useMemo(() => pluginManager.getAllActions(), []);
@@ -291,4 +291,4 @@ function AddEditDialog({ button, onClose }: AddEditDialogProps) {
   );
 }
 
-export default AddEditDialog;
+export default ShortcutDialog;

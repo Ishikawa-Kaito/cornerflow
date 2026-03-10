@@ -1,11 +1,10 @@
-import { useState, useCallback, useEffect } from "react";
-import { Puzzle, Trash2, FolderOpen, ChevronDown, ChevronRight } from "lucide-react";
+import { useState, useCallback } from "react";
+import { FolderOpen } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useConfigStore } from "../../stores/configStore";
-import { pluginInstallCfp, pluginInstallDir, pluginUninstall, pluginToggle, pluginStorageGet, pluginStorageSet } from "../../lib/tauri";
-import { pluginManager } from "../../plugins/PluginManager";
-import SectionHeader from "./SectionHeader";
-import type { InstalledPlugin, PluginSettingField } from "../../types";
+import { pluginInstallCfp, pluginInstallDir, pluginUninstall, pluginToggle } from "../../lib/tauri";
+import SectionHeader from "../ui/SectionHeader";
+import PluginItem from "./PluginItem";
 
 function PluginSection() {
   const plugins = useConfigStore((s) => s.plugins);
@@ -102,124 +101,6 @@ function PluginSection() {
           导入文件夹
         </button>
       </div>
-    </div>
-  );
-}
-
-function PluginItem({
-  plugin,
-  expanded,
-  onToggleExpand,
-  onToggle,
-  onUninstall,
-}: {
-  plugin: InstalledPlugin;
-  expanded: boolean;
-  onToggleExpand: () => void;
-  onToggle: (id: string, enabled: boolean) => Promise<void>;
-  onUninstall: (id: string) => Promise<void>;
-}) {
-  const manifest = pluginManager.getManifest(plugin.id);
-
-  return (
-    <div className="border-t border-border-default">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <button onClick={onToggleExpand} className="text-text-muted">
-            {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-          </button>
-          <Puzzle size={18} className="text-text-secondary shrink-0" />
-          <div className="min-w-0">
-            <div className="text-sm font-medium font-inter text-text-primary truncate">
-              {plugin.display_name}
-            </div>
-            <div className="text-[10px] font-inter text-text-muted">
-              v{plugin.version} · 本地
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => onToggle(plugin.id, !plugin.enabled)}
-            className={`w-9 h-5 rounded-full relative cursor-pointer transition-colors ${
-              plugin.enabled ? "bg-accent-red" : "bg-bg-elevated"
-            }`}
-          >
-            <div
-              className={`w-[14px] h-[14px] bg-white rounded-full absolute top-[3px] transition-transform ${
-                plugin.enabled ? "translate-x-[17px]" : "translate-x-[3px]"
-              }`}
-            />
-          </button>
-          <button
-            onClick={() => onUninstall(plugin.id)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted hover:text-accent-red hover:bg-bg-hover transition-colors"
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
-      </div>
-
-      {expanded && manifest && manifest.settings.length > 0 && (
-        <PluginSettings pluginId={plugin.id} fields={manifest.settings} />
-      )}
-    </div>
-  );
-}
-
-function PluginSettings({
-  pluginId,
-  fields,
-}: {
-  pluginId: string;
-  fields: PluginSettingField[];
-}) {
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const result: Record<string, string> = {};
-      for (const field of fields) {
-        const val = await pluginStorageGet(pluginId, field.key);
-        if (val != null && val !== "") result[field.key] = String(val);
-      }
-      if (!cancelled) {
-        setValues(result);
-        setLoaded(true);
-      }
-    }
-    load();
-    return () => { cancelled = true; };
-  }, [pluginId, fields]);
-
-  const handleChange = useCallback(
-    (key: string, value: string) => {
-      setValues((prev) => ({ ...prev, [key]: value }));
-      pluginStorageSet(pluginId, key, value);
-    },
-    [pluginId],
-  );
-
-  if (!loaded) return null;
-
-  return (
-    <div className="px-4 pb-3 space-y-2 ml-7">
-      {fields.map((field) => (
-        <div key={field.key} className="space-y-1">
-          <label className="text-[10px] font-medium font-inter text-text-muted">
-            {field.label}
-          </label>
-          <input
-            type={field.type === "password" ? "password" : "text"}
-            value={values[field.key] || ""}
-            onChange={(e) => handleChange(field.key, e.target.value)}
-            placeholder={field.placeholder}
-            className="w-full bg-bg-elevated border border-border-strong rounded-lg px-3 py-2 text-text-primary font-inter text-xs focus:outline-none focus:border-accent-red"
-          />
-        </div>
-      ))}
     </div>
   );
 }

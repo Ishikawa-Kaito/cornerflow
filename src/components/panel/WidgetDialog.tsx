@@ -5,14 +5,14 @@ import { addWidget, updateWidget } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
 import { useConfigStore } from "../../stores/configStore";
 import type { WidgetItem } from "../../types";
-import IconPicker from "./IconPicker";
+import IconPicker from "../ui/IconPicker";
 
-interface AddWidgetDialogProps {
+interface WidgetDialogProps {
   onClose: () => void;
   editWidget?: WidgetItem;
 }
 
-function AddWidgetDialog({ onClose, editWidget }: AddWidgetDialogProps) {
+function WidgetDialog({ onClose, editWidget }: WidgetDialogProps) {
   const pluginGeneration = useConfigStore((s) => s.pluginGeneration);
   void pluginGeneration;
 
@@ -238,4 +238,4 @@ function AddWidgetDialog({ onClose, editWidget }: AddWidgetDialogProps) {
   );
 }
 
-export default AddWidgetDialog;
+export default WidgetDialog;

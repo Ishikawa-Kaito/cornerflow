@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useConfigStore } from "../../stores/configStore";
 import { updateSettings } from "../../lib/tauri";
-import SectionHeader from "./SectionHeader";
+import SectionHeader from "../ui/SectionHeader";
 import type { Corner } from "../../types";
 
 const CORNERS: {

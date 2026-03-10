@@ -1,7 +1,7 @@
 import { Info } from "lucide-react";
 import { useConfigStore } from "../../stores/configStore";
-import SectionHeader from "./SectionHeader";
-import SettingRow from "./SettingRow";
+import SectionHeader from "../ui/SectionHeader";
+import SettingRow from "../ui/SettingRow";
 
 function AboutSection() {
   const version = useConfigStore((s) => s.settings.version);

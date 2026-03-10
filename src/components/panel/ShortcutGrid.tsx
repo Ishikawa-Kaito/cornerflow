@@ -18,8 +18,8 @@ import { pluginManager } from "../../plugins/PluginManager";
 import type { ShortcutButton } from "../../types";
 import ShortcutItem from "./ShortcutItem";
 import AddButton from "./AddButton";
-import AddEditDialog from "./AddEditDialog";
-import ButtonContextMenu from "./ButtonContextMenu";
+import ShortcutDialog from "./ShortcutDialog";
+import ContextMenu from "../ui/ContextMenu";
 
 function ShortcutGrid() {
   const buttons = useConfigStore((s) => s.buttons);
@@ -154,7 +154,7 @@ function ShortcutGrid() {
       )}
 
       {shortcutDialogOpen && (
-        <AddEditDialog
+        <ShortcutDialog
           button={editingButton}
           onClose={() => {
             setShortcutDialogOpen(false);
@@ -165,7 +165,7 @@ function ShortcutGrid() {
       )}
 
       {contextMenu && (
-        <ButtonContextMenu
+        <ContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
           button={contextMenu.button}

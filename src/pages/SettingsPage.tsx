@@ -1,11 +1,11 @@
-import { useConfigStore } from "../../stores/configStore";
-import SettingsHeader from "./SettingsHeader";
-import CornerSelector from "./CornerSelector";
-import GeneralSection from "./GeneralSection";
-import PluginSection from "./PluginSection";
-import AboutSection from "./AboutSection";
+import { useConfigStore } from "../stores/configStore";
+import SettingsHeader from "../components/settings/SettingsHeader";
+import CornerSelector from "../components/settings/CornerSelector";
+import GeneralSection from "../components/settings/GeneralSection";
+import PluginSection from "../components/settings/PluginSection";
+import AboutSection from "../components/settings/AboutSection";
 
-function SettingsScreen() {
+function SettingsPage() {
   const loading = useConfigStore((s) => s.loading);
 
   if (loading) {
@@ -29,4 +29,4 @@ function SettingsScreen() {
   );
 }
 
-export default SettingsScreen;
+export default SettingsPage;

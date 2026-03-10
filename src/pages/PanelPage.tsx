@@ -1,12 +1,12 @@
 import { useEffect, useRef, useCallback } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { hidePanelWindow } from "../../lib/tauri";
-import { useConfigStore } from "../../stores/configStore";
-import PanelHeader from "./PanelHeader";
-import ShortcutGrid from "./ShortcutGrid";
-import WidgetSection from "./WidgetSection";
+import { hidePanelWindow } from "../lib/tauri";
+import { useConfigStore } from "../stores/configStore";
+import PanelHeader from "../components/panel/PanelHeader";
+import ShortcutGrid from "../components/panel/ShortcutGrid";
+import WidgetSection from "../components/panel/WidgetSection";
 
-function Panel() {
+function PanelPage() {
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDragging = useRef(false);
@@ -114,4 +114,4 @@ function Panel() {
   );
 }
 
-export default Panel;
+export default PanelPage;

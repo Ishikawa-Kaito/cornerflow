@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from "react";
 import { deleteButton } from "../../lib/tauri";
 import type { ShortcutButton } from "../../types";
 
-interface ButtonContextMenuProps {
+interface ContextMenuProps {
   x: number;
   y: number;
   button: ShortcutButton;
@@ -10,13 +10,13 @@ interface ButtonContextMenuProps {
   onClose: () => void;
 }
 
-function ButtonContextMenu({
+function ContextMenu({
   x,
   y,
   button,
   onEdit,
   onClose,
-}: ButtonContextMenuProps) {
+}: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const handleClickOutside = useCallback(
@@ -64,4 +64,4 @@ function ButtonContextMenu({
   );
 }
 
-export default ButtonContextMenu;
+export default ContextMenu;

@@ -1,37 +1,43 @@
 import { useState, useCallback } from "react";
-import { Timer, Power } from "lucide-react";
+import { Timer, Power, Minus, Plus } from "lucide-react";
 import { useConfigStore } from "../../stores/configStore";
 import { updateSettings } from "../../lib/tauri";
-import SectionHeader from "./SectionHeader";
-import SettingRow from "./SettingRow";
+import SectionHeader from "../ui/SectionHeader";
+import SettingRow from "../ui/SettingRow";
 
 function GeneralSection() {
   const settings = useConfigStore((s) => s.settings);
-  const [editingDelay, setEditingDelay] = useState(false);
   const [delayValue, setDelayValue] = useState(
     String(settings.trigger_delay_ms),
   );
 
-  const handleDelayCommit = useCallback(() => {
-    const parsed = parseInt(delayValue, 10);
+  const commitDelay = useCallback((val: string) => {
+    const parsed = parseInt(val, 10);
     if (!isNaN(parsed) && parsed >= 0) {
       updateSettings({ ...settings, trigger_delay_ms: parsed });
     } else {
       setDelayValue(String(settings.trigger_delay_ms));
     }
-    setEditingDelay(false);
-  }, [delayValue, settings]);
+  }, [settings]);
+
+  const handleStep = useCallback((delta: number) => {
+    const current = settings.trigger_delay_ms;
+    const next = Math.max(0, current + delta);
+    setDelayValue(String(next));
+    updateSettings({ ...settings, trigger_delay_ms: next });
+  }, [settings]);
 
   const handleDelayKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "Enter") {
-        handleDelayCommit();
+        commitDelay(delayValue);
+        (e.target as HTMLInputElement).blur();
       } else if (e.key === "Escape") {
         setDelayValue(String(settings.trigger_delay_ms));
-        setEditingDelay(false);
+        (e.target as HTMLInputElement).blur();
       }
     },
-    [handleDelayCommit, settings.trigger_delay_ms],
+    [commitDelay, delayValue, settings.trigger_delay_ms],
   );
 
   const handleAutoStartToggle = useCallback(() => {
@@ -45,31 +51,32 @@ function GeneralSection() {
       </div>
 
       <SettingRow icon={Timer} label="触发延迟">
-        {editingDelay ? (
-          <div className="flex items-center gap-1">
+        <div className="flex items-center bg-bg-elevated rounded-lg border border-border-strong overflow-hidden">
+          <button
+            onClick={() => handleStep(-50)}
+            className="px-2 py-1.5 text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors"
+          >
+            <Minus size={14} />
+          </button>
+          <div className="flex items-center border-x border-border-strong">
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
               value={delayValue}
               onChange={(e) => setDelayValue(e.target.value)}
-              onBlur={handleDelayCommit}
+              onBlur={() => commitDelay(delayValue)}
               onKeyDown={handleDelayKeyDown}
-              autoFocus
-              min={0}
-              className="w-16 bg-bg-elevated border border-border-strong rounded px-2 py-1 text-text-primary font-inter text-sm text-right focus:outline-none focus:border-accent-red"
+              className="w-10 bg-transparent text-center text-sm text-text-primary font-inter tabular-nums focus:outline-none py-1.5"
             />
-            <span className="text-xs text-text-muted font-inter">ms</span>
+            <span className="text-[10px] text-text-muted font-inter pr-2">ms</span>
           </div>
-        ) : (
           <button
-            onClick={() => {
-              setDelayValue(String(settings.trigger_delay_ms));
-              setEditingDelay(true);
-            }}
-            className="text-sm font-inter text-text-secondary hover:text-text-primary transition-colors"
+            onClick={() => handleStep(50)}
+            className="px-2 py-1.5 text-text-muted hover:text-text-primary hover:bg-bg-hover transition-colors"
           >
-            {settings.trigger_delay_ms}ms
+            <Plus size={14} />
           </button>
-        )}
+        </div>
       </SettingRow>
 
       <SettingRow icon={Power} label="开机自启">
@@ -81,7 +88,7 @@ function GeneralSection() {
         >
           <div
             className={`w-[18px] h-[18px] bg-white rounded-full absolute top-[3px] transition-transform ${
-              settings.auto_start ? "translate-x-5" : "translate-x-[3px]"
+              settings.auto_start ? "translate-x-[23px]" : "translate-x-[3px]"
             }`}
           />
         </button>

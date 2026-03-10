@@ -1,7 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
-import Panel from "./components/panel/Panel";
-import SettingsScreen from "./components/settings/SettingsScreen";
+import PanelPage from "./pages/PanelPage";
+import SettingsPage from "./pages/SettingsPage";
 
 function App() {
   const [windowLabel, setWindowLabel] = useState<string>("");
@@ -12,7 +12,7 @@ function App() {
 
   if (!windowLabel) return null;
 
-  return windowLabel === "settings" ? <SettingsScreen /> : <Panel />;
+  return windowLabel === "settings" ? <SettingsPage /> : <PanelPage />;
 }
 
 export default App;
