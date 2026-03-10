@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
-import { icons, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { getIcon } from "../../lib/iconRegistry";
 import { addWidget, updateWidget } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
 import { useConfigStore } from "../../stores/configStore";
@@ -101,7 +102,7 @@ function AddWidgetDialog({ onClose, editWidget }: AddWidgetDialogProps) {
     onClose();
   }, [category, selectedWidgetType, title, icon, params, currentWidgetDef, onClose, isEditing, editWidget]);
 
-  const SelectedIcon = icons[icon as keyof typeof icons];
+  const SelectedIcon = getIcon(icon);
 
   if (categories.length === 0) return null;
 

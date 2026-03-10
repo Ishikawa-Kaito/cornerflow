@@ -1,6 +1,8 @@
 import { useState, useCallback, useMemo, useRef } from "react";
 import { FixedSizeGrid } from "react-window";
-import { icons, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { getAllIcons, getIconDisplayName } from "../../lib/iconRegistry";
+import { searchChineseIcons } from "../../lib/iconSearchMap";
 
 interface IconPickerProps {
   selectedIcon: string;
@@ -12,20 +14,38 @@ const COLUMN_COUNT = 10;
 const CELL_SIZE = 36;
 const GRID_HEIGHT = 216;
 
+// Check if a string contains CJK characters
+function hasChinese(str: string): boolean {
+  return /[\u4e00-\u9fff]/.test(str);
+}
+
 function IconPicker({ selectedIcon, onChange, onClose }: IconPickerProps) {
   const [search, setSearch] = useState("");
 
-  const iconNames = useMemo(() => {
-    const allNames = Object.keys(icons);
-    if (!search.trim()) return allNames;
-    const query = search.toLowerCase();
-    return allNames.filter((name) => name.toLowerCase().includes(query));
-  }, [search]);
+  const allIcons = useMemo(() => getAllIcons(), []);
 
-  const iconNamesRef = useRef(iconNames);
-  iconNamesRef.current = iconNames;
+  const filteredIcons = useMemo(() => {
+    const query = search.trim();
+    if (!query) return allIcons;
 
-  const rowCount = Math.ceil(iconNames.length / COLUMN_COUNT);
+    // Chinese search: match against keyword map
+    const chineseMatches = hasChinese(query) ? new Set(searchChineseIcons(query)) : null;
+
+    if (chineseMatches && chineseMatches.size > 0) {
+      return allIcons.filter((i) => chineseMatches.has(i.name));
+    }
+
+    // English search: match against display name
+    const lowerQuery = query.toLowerCase();
+    return allIcons.filter((i) =>
+      getIconDisplayName(i.name).toLowerCase().includes(lowerQuery),
+    );
+  }, [allIcons, search]);
+
+  const filteredIconsRef = useRef(filteredIcons);
+  filteredIconsRef.current = filteredIcons;
+
+  const rowCount = Math.ceil(filteredIcons.length / COLUMN_COUNT);
 
   const Cell = useCallback(
     ({
@@ -37,19 +57,19 @@ function IconPicker({ selectedIcon, onChange, onClose }: IconPickerProps) {
       rowIndex: number;
       style: React.CSSProperties;
     }) => {
-      const names = iconNamesRef.current;
+      const items = filteredIconsRef.current;
       const index = rowIndex * COLUMN_COUNT + columnIndex;
-      if (index >= names.length) return null;
+      if (index >= items.length) return null;
 
-      const name = names[index];
-      const IconComp = icons[name as keyof typeof icons];
-      const isSelected = name === selectedIcon;
+      const entry = items[index];
+      const IconComp = entry.component;
+      const isSelected = entry.name === selectedIcon;
 
       return (
         <div style={style} className="flex items-center justify-center">
           <button
             onClick={() => {
-              onChange(name);
+              onChange(entry.name);
               onClose();
             }}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
@@ -57,7 +77,7 @@ function IconPicker({ selectedIcon, onChange, onClose }: IconPickerProps) {
                 ? "border border-accent-red bg-accent-red/10"
                 : "hover:bg-bg-hover"
             }`}
-            title={name}
+            title={getIconDisplayName(entry.name)}
           >
             <IconComp size={20} className="text-text-primary" />
           </button>
@@ -78,13 +98,19 @@ function IconPicker({ selectedIcon, onChange, onClose }: IconPickerProps) {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="搜索图标..."
+          placeholder="搜索图标 / Search icons..."
           className="w-full bg-bg-elevated border border-border-strong rounded-lg pl-8 pr-4 py-2 text-text-primary font-inter text-xs focus:outline-none focus:border-accent-red"
         />
       </div>
+      <div className="flex justify-end">
+        <span className="text-[10px] font-inter text-text-muted tabular-nums">
+          {filteredIcons.length}
+        </span>
+      </div>
       <div className="bg-bg-card rounded-lg border border-border-default p-1">
-        {iconNames.length > 0 ? (
+        {filteredIcons.length > 0 ? (
           <FixedSizeGrid
+            key={search}
             columnCount={COLUMN_COUNT}
             columnWidth={CELL_SIZE}
             height={GRID_HEIGHT}

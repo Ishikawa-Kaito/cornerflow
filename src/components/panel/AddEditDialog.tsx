@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
-import { icons, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { getIcon } from "../../lib/iconRegistry";
 import { addButton, updateButton } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
 import { isPluginActionType, parsePluginActionId } from "../../lib/pluginUtils";
@@ -88,7 +89,7 @@ function AddEditDialog({ button, onClose }: AddEditDialogProps) {
     return pluginActions.find((a) => a.id === actionId) ?? null;
   }, [actionType, pluginActions]);
 
-  const SelectedIcon = icons[icon as keyof typeof icons];
+  const SelectedIcon = getIcon(icon);
 
   const handleCategoryChange = useCallback((catId: string) => {
     setCategory(catId);

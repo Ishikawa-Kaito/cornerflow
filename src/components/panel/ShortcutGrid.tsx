@@ -25,10 +25,10 @@ function ShortcutGrid() {
   const buttons = useConfigStore((s) => s.buttons);
   const editMode = useConfigStore((s) => s.editMode);
   const loading = useConfigStore((s) => s.loading);
-  const dialogOpen = useConfigStore((s) => s.dialogOpen);
   const setDialogOpen = useConfigStore((s) => s.setDialogOpen);
   const pluginGeneration = useConfigStore((s) => s.pluginGeneration);
   const [editingButton, setEditingButton] = useState<ShortcutButton | null>(null);
+  const [shortcutDialogOpen, setShortcutDialogOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
@@ -78,11 +78,13 @@ function ShortcutGrid() {
 
   const handleAdd = useCallback(() => {
     setEditingButton(null);
+    setShortcutDialogOpen(true);
     setDialogOpen(true);
   }, [setDialogOpen]);
 
   const handleEdit = useCallback((button: ShortcutButton) => {
     setEditingButton(button);
+    setShortcutDialogOpen(true);
     setDialogOpen(true);
     setContextMenu(null);
   }, [setDialogOpen]);
@@ -151,10 +153,11 @@ function ShortcutGrid() {
         </div>
       )}
 
-      {dialogOpen && (
+      {shortcutDialogOpen && (
         <AddEditDialog
           button={editingButton}
           onClose={() => {
+            setShortcutDialogOpen(false);
             setDialogOpen(false);
             setEditingButton(null);
           }}

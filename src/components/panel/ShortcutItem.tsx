@@ -1,5 +1,6 @@
-import { icons, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
+import { getIcon } from "../../lib/iconRegistry";
 import { CSS } from "@dnd-kit/utilities";
 import { executeAction, hidePanelWindow, deleteButton } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
@@ -40,7 +41,7 @@ function ShortcutItem({ button, editMode, loadedActionIds, statefulActionIds, on
     zIndex: isDragging ? 10 : undefined,
   };
 
-  const IconComponent = icons[button.icon as keyof typeof icons];
+  const IconComponent = getIcon(button.icon);
 
   const handleClick = async () => {
     if (editMode) {

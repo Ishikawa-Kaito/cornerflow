@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { icons, X, Plus, Pencil, Activity } from "lucide-react";
+import { X, Plus, Pencil, Activity } from "lucide-react";
+import { getIcon } from "../../lib/iconRegistry";
 import { useConfigStore } from "../../stores/configStore";
 import { deleteWidget } from "../../lib/tauri";
 import { pluginManager } from "../../plugins/PluginManager";
@@ -15,7 +16,7 @@ interface WidgetCardProps {
 
 function WidgetCard({ widget, data, editMode, onEdit }: WidgetCardProps) {
   const iconName = data?.icon || widget.icon;
-  const IconComponent = icons[iconName as keyof typeof icons] || Activity;
+  const IconComponent = getIcon(iconName) || Activity;
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -74,9 +75,9 @@ function WidgetSection() {
   const widgetData = useConfigStore((s) => s.widgetData);
   const editMode = useConfigStore((s) => s.editMode);
   const pluginGeneration = useConfigStore((s) => s.pluginGeneration);
-  const dialogOpen = useConfigStore((s) => s.dialogOpen);
   const setDialogOpen = useConfigStore((s) => s.setDialogOpen);
   const [editingWidget, setEditingWidget] = useState<WidgetItem | undefined>(undefined);
+  const [widgetDialogOpen, setWidgetDialogOpen] = useState(false);
 
   void pluginGeneration;
 
@@ -94,16 +95,19 @@ function WidgetSection() {
 
   const openAddDialog = () => {
     setEditingWidget(undefined);
+    setWidgetDialogOpen(true);
     setDialogOpen(true);
   };
 
   const openEditDialog = (widget: WidgetItem) => {
     setEditingWidget(widget);
+    setWidgetDialogOpen(true);
     setDialogOpen(true);
   };
 
   const closeDialog = () => {
     setEditingWidget(undefined);
+    setWidgetDialogOpen(false);
     setDialogOpen(false);
   };
 
@@ -141,7 +145,7 @@ function WidgetSection() {
         </div>
       </div>
 
-      {dialogOpen && (
+      {widgetDialogOpen && (
         <AddWidgetDialog onClose={closeDialog} editWidget={editingWidget} />
       )}
     </div>
