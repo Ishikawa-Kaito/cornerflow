@@ -1,0 +1,52 @@
+{
+  "name": "cornerflow-ha",
+  "version": "0.2.0",
+  "main": "index.js",
+  "cornerflow": {
+    "displayName": "HomeAssistant",
+    "description": "通过 HomeAssistant 控制智能家居设备",
+    "actions": [
+      {
+        "id": "ha-toggle",
+        "label": "开关切换",
+        "stateful": true,
+        "paramFields": [
+          {
+            "key": "entity_id",
+            "label": "实体ID",
+            "type": "string",
+            "placeholder": "light.bedroom"
+          }
+        ]
+      }
+    ],
+    "widgets": [
+      {
+        "id": "ha-sensor",
+        "label": "传感器",
+        "paramFields": [
+          {
+            "key": "entity_id",
+            "label": "实体ID",
+            "type": "string",
+            "placeholder": "sensor.temperature"
+          }
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "key": "server_url",
+        "label": "服务器地址",
+        "type": "string",
+        "placeholder": "http://192.168.1.100:8123"
+      },
+      {
+        "key": "token",
+        "label": "访问令牌",
+        "type": "password",
+        "placeholder": "长期访问令牌"
+      }
+    ]
+  }
+}
